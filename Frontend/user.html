@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Produk | TaniKatalog</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="user-page">
+
+    <nav class="user-navbar">
+        <div class="user-brand">
+            <span class="brand-icon">🌱</span>
+            <div>
+                <h2>TaniKatalog</h2>
+                <p>Pasar UMKM Pertanian</p>
+            </div>
+        </div>
+
+        <a href="index.html" class="user-home-link">
+            ← Kembali ke Beranda
+        </a>
+    </nav>
+
+    <main>
+        <section class="user-hero">
+            <div class="user-hero-content">
+                <span class="hero-label">🌾 PRODUK LOKAL, KUALITAS UNGGUL</span>
+                <h1>Temukan Produk<br>
+                    <span>Terbaik dari Petani Lokal.</span>
+                </h1>
+                <p>
+                    Dukung UMKM pertanian lokal dengan menemukan
+                    berbagai produk pilihan dari sekitar kita.
+                </p>
+                <a href="#katalog" class="hero-button">
+                    Jelajahi Produk ↓
+                </a>
+            </div>
+
+            <div class="user-hero-decoration">
+                <span>🌿</span>
+                <span>🌾</span>
+                <span>🍃</span>
+            </div>
+        </section>
+
+        <section class="user-catalog container" id="katalog">
+            <div class="user-section-heading">
+                <div>
+                    <span class="section-label">PILIHAN PRODUK</span>
+                    <h2>Jelajahi Katalog</h2>
+                    <p>Temukan produk unggulan UMKM pertanian.</p>
+                </div>
+                <div class="catalog-decoration">🧺</div>
+            </div>
+
+            <div class="user-search-box">
+                <span>🔍</span>
+                <input
+                    type="text"
+                    id="search-input"
+                    placeholder="Cari nama produk..."
+                >
+                <button type="button" id="btn-search">Cari Produk</button>
+                <button type="button" id="btn-reset">Reset</button>
+            </div>
+
+            <div class="product-grid" id="product-grid">
+                <div class="product-loading">
+                    <span>🌱</span>
+                    <p>Memuat produk...</p>
+                </div>
+            </div>
+
+            <div class="user-pagination">
+                <p id="pagination-info">Memuat informasi halaman...</p>
+
+                <div class="pagination-buttons">
+                    <button type="button" id="btn-prev">
+                        ← Sebelumnya
+                    </button>
+                    <button type="button" id="btn-next">
+                        Selanjutnya →
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="user-footer">
+        <div class="user-brand footer-brand">
+            <span class="brand-icon">🌱</span>
+            <h2>TaniKatalog</h2>
+        </div>
+        <p>Mendukung UMKM lokal, membangun pertanian Indonesia.</p>
+        <span>© 2026 TaniKatalog. All rights reserved.</span>
+    </footer>
+
+    <script type="module" src="assets/js/user.js"></script>
+</body>
+</html>
