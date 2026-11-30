@@ -189,6 +189,22 @@ Ketentuan validasi meliputi:
 
 Jika data tidak sesuai ketentuan, API memberikan respons HTTP 422.
 
+### Validasi Produk Menggunakan Marshmallow
+
+Validasi data produk menggunakan `ProductSchema` yang berada di `app/schemas/product_schema.py`.
+
+Validasi diterapkan pada endpoint POST dan PUT `/api/v1/products`.
+
+Ketentuan validasi meliputi:
+- Nama produk wajib berupa teks dengan panjang 1–100 karakter.
+- Kategori produk wajib berupa teks dengan panjang 1–100 karakter.
+- Harga wajib berupa angka dan tidak boleh negatif.
+- Nama produk dan kategori tidak boleh hanya berisi spasi.
+
+Validasi khusus juga menggunakan decorator `@validates` untuk memeriksa nama produk dan kategori.
+
+Jika data tidak sesuai, API mengembalikan respons validasi gagal beserta rincian kesalahan.
+
 ## Error Handling dan Logging
 
 Aplikasi memiliki penanganan error secara global:
@@ -206,9 +222,37 @@ logs/app_error.log
 
 Logging juga ditampilkan melalui terminal ketika aplikasi berjalan.
 
+Error handling diterapkan secara global melalui fungsi `register_error_handlers(app)` pada `app/utils/error_handlers.py`.
+
+Penanganan meliputi:
+- HTTP 400 untuk JSON atau permintaan yang tidak valid.
+- HTTP 404 untuk endpoint yang tidak ditemukan.
+- HTTP 405 untuk metode HTTP yang tidak diizinkan.
+- HTTP 500 untuk kesalahan internal server.
+
+Kesalahan yang terjadi dicatat menggunakan Python Logging pada `logs/app_error.log`. Pencatatan juga menampilkan informasi traceback untuk membantu proses pemeriksaan kesalahan.
+
 ## Pengujian Aplikasi
 
 Pengujian backend dilakukan menggunakan Postman, sedangkan pengujian integrasi frontend dan backend dilakukan melalui browser.
+
+### Pengujian Validasi dan Error Handling
+
+Pengujian dilakukan menggunakan Postman dengan skenario berikut:
+
+1. Mengirim tipe data yang salah pada POST.
+2. Mengirim field wajib dalam keadaan kosong.
+3. Mengirim JSON dengan format tidak valid.
+4. Mengakses endpoint yang tidak tersedia untuk menguji HTTP 404.
+5. Menggunakan metode HTTP yang tidak diizinkan untuk menguji HTTP 405.
+6. Menjalankan endpoint simulasi kesalahan untuk menguji HTTP 500.
+7. Memeriksa pencatatan kesalahan pada file `logs/app_error.log`.
+8. Mengirim tipe data yang salah pada PUT.
+9. Memperbarui produk menggunakan data yang valid.
+
+Hasil pengujian menunjukkan bahwa validasi POST dan PUT serta penanganan error berhasil dijalankan sesuai skenario.
+
+Bukti pengujian lengkap tersedia pada file `docs/Dokumentasi_Pengujian_Backend.pdf`.
 
 ### Pengujian Backend
 

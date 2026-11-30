@@ -1,9 +1,12 @@
 
+import logging
+
 from flask import Blueprint, request
+from marshmallow import ValidationError
 
 from app.models.product_model import db
 from app.models.category_product_models import Category, ProductItem
-
+from app.schemas.product_schema import ProductSchema
 from app.utils.response_helper import success_response, error_response
 
 
@@ -13,8 +16,10 @@ product_db_bp = Blueprint(
     url_prefix="/api/v1/products"
 )
 
+product_schema = ProductSchema()
+logger = logging.getLogger("backend_error_logger")
 
-# Mengubah objek produk menjadi JSON
+
 def product_to_dict(product):
     return {
         "id": product.id,
@@ -25,52 +30,46 @@ def product_to_dict(product):
     }
 
 
-# GET: Menampilkan semua produk
 @product_db_bp.route("", methods=["GET"])
 def get_products():
-    products = ProductItem.query.order_by(
-        ProductItem.id.asc()
-    ).all()
-
+    products = ProductItem.query.order_by(ProductItem.id.asc()).all()
     data = [product_to_dict(product) for product in products]
-
     return success_response(data)
 
 
-# POST: Menambahkan produk
 @product_db_bp.route("", methods=["POST"])
 def create_product():
-    data = request.get_json(silent=True)
+    try:
+        data = product_schema.load(request.get_json())
 
-    if not data:
-        return error_response("Data produk wajib diisi")
-
-    name = data.get("name")
-    category_name = data.get("category_name")
-    price = data.get("price")
-
-    if not name or not category_name or price is None:
+    except ValidationError as err:
         return error_response(
-            "Nama, kategori, dan harga produk wajib diisi"
+            "Validasi gagal",
+            400
+        ) if not err.messages else (
+            __import__("flask").jsonify({
+                "status": "fail",
+                "message": "Validasi gagal",
+                "errors": err.messages
+            }), 400
         )
 
     try:
-        price = float(price)
-
-        if price < 0:
-            return error_response("Harga tidak boleh negatif")
+        name = data["name"].strip()
+        category_name = data["category_name"].strip()
+        price = data["price"]
 
         category = Category.query.filter_by(
-            name=category_name.strip()
+            name=category_name
         ).first()
 
         if category is None:
-            category = Category(name=category_name.strip())
+            category = Category(name=category_name)
             db.session.add(category)
             db.session.flush()
 
         product = ProductItem(
-            name=name.strip(),
+            name=name,
             price=price,
             category_id=category.id
         )
@@ -84,16 +83,12 @@ def create_product():
             201
         )
 
-    except (ValueError, TypeError):
-        db.session.rollback()
-        return error_response("Harga produk harus berupa angka")
-
     except Exception:
         db.session.rollback()
+        logger.exception("Gagal menambahkan produk")
         return error_response("Gagal menambahkan produk", 500)
 
 
-# PUT: Mengubah data produk
 @product_db_bp.route("/<int:product_id>", methods=["PUT"])
 def update_product(product_id):
     product = db.session.get(ProductItem, product_id)
@@ -101,37 +96,33 @@ def update_product(product_id):
     if product is None:
         return error_response("Produk tidak ditemukan", 404)
 
-    data = request.get_json(silent=True)
+    try:
+        data = product_schema.load(request.get_json())
 
-    if not data:
-        return error_response("Data produk wajib diisi")
-
-    name = data.get("name")
-    category_name = data.get("category_name")
-    price = data.get("price")
-
-    if not name or not category_name or price is None:
-        return error_response(
-            "Nama, kategori, dan harga produk wajib diisi"
+    except ValidationError as err:
+        return (
+            __import__("flask").jsonify({
+                "status": "fail",
+                "message": "Validasi gagal",
+                "errors": err.messages
+            }), 400
         )
 
     try:
-        price = float(price)
+        product.name = data["name"].strip()
+        product.price = data["price"]
 
-        if price < 0:
-            return error_response("Harga tidak boleh negatif")
+        category_name = data["category_name"].strip()
 
         category = Category.query.filter_by(
-            name=category_name.strip()
+            name=category_name
         ).first()
 
         if category is None:
-            category = Category(name=category_name.strip())
+            category = Category(name=category_name)
             db.session.add(category)
             db.session.flush()
 
-        product.name = name.strip()
-        product.price = price
         product.category_id = category.id
 
         db.session.commit()
@@ -141,16 +132,12 @@ def update_product(product_id):
             "Produk berhasil diperbarui"
         )
 
-    except (ValueError, TypeError):
-        db.session.rollback()
-        return error_response("Harga produk harus berupa angka")
-
     except Exception:
         db.session.rollback()
+        logger.exception("Gagal memperbarui produk")
         return error_response("Gagal memperbarui produk", 500)
 
 
-# DELETE: Menghapus produk
 @product_db_bp.route("/<int:product_id>", methods=["DELETE"])
 def delete_product(product_id):
     product = db.session.get(ProductItem, product_id)
@@ -169,4 +156,5 @@ def delete_product(product_id):
 
     except Exception:
         db.session.rollback()
+        logger.exception("Gagal menghapus produk")
         return error_response("Gagal menghapus produk", 500)

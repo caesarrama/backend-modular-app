@@ -1,14 +1,23 @@
 
-from flask import Blueprint, request
+import logging
+
+from flask import Blueprint, request, jsonify
+from marshmallow import ValidationError
+
 from app.models.product_model import db
 from app.models.category_product_models import Category, ProductItem
+from app.schemas.product_schema import ProductSchema
 from app.utils.response_helper import success_response, error_response
+
 
 advanced_bp = Blueprint(
     "advanced",
     __name__,
     url_prefix="/api/v1/advanced"
 )
+
+product_schema = ProductSchema()
+logger = logging.getLogger("backend_error_logger")
 
 
 @advanced_bp.route("/products", methods=["GET"])
@@ -43,7 +52,7 @@ def get_advanced_products():
         for item in pagination.items
     ]
 
-    return {
+    return jsonify({
         "status": "success",
         "data": data,
         "pagination": {
@@ -52,28 +61,23 @@ def get_advanced_products():
             "total_items": pagination.total,
             "total_pages": pagination.pages
         }
-    }
+    })
 
 
 @advanced_bp.route("/products/transaction-demo", methods=["POST"])
 def create_product_transaction():
-    data = request.get_json()
+    try:
+        data = product_schema.load(request.get_json())
 
-    if not data:
-        return error_response("Data produk wajib diisi")
-
-    category_name = data.get("category_name")
-    product_name = data.get("product_name")
-    price = data.get("price")
-
-    if not category_name or not product_name or price is None:
-        return error_response("Kategori, nama, dan harga wajib diisi")
+    except ValidationError as err:
+        return jsonify({
+            "status": "fail",
+            "message": "Validasi gagal",
+            "errors": err.messages
+        }), 400
 
     try:
-        price = float(price)
-
-        if price < 0:
-            return error_response("Harga tidak boleh negatif")
+        category_name = data["category_name"].strip()
 
         category = Category.query.filter_by(
             name=category_name
@@ -85,8 +89,8 @@ def create_product_transaction():
             db.session.flush()
 
         product = ProductItem(
-            name=product_name,
-            price=price,
+            name=data["name"].strip(),
+            price=data["price"],
             category_id=category.id
         )
 
@@ -104,10 +108,7 @@ def create_product_transaction():
             201
         )
 
-    except (ValueError, TypeError):
-        db.session.rollback()
-        return error_response("Harga harus berupa angka")
-
     except Exception:
         db.session.rollback()
+        logger.exception("Transaksi penambahan produk gagal")
         return error_response("Transaksi gagal", 500)

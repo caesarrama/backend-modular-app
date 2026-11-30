@@ -12,6 +12,8 @@ from app.models.category_product_models import Category, ProductItem
 from app.routes.product_routes import product_bp
 from app.routes.product_db_routes import product_db_bp
 from app.routes.advanced_routes import advanced_bp
+from app.routes.auth_routes import auth_bp
+from app.routes.validation_routes import val_bp
 
 from app.utils.error_handlers import register_error_handlers
 
@@ -19,24 +21,48 @@ from app.utils.error_handlers import register_error_handlers
 def configure_logging():
     os.makedirs("logs", exist_ok=True)
 
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-        handlers=[
-            logging.FileHandler(
-                "logs/app_error.log",
-                encoding="utf-8"
-            ),
-            logging.StreamHandler()
-        ]
+    logger = logging.getLogger("backend_error_logger")
+    logger.setLevel(logging.ERROR)
+    logger.propagate = False
+
+    log_path = os.path.abspath("logs/app_error.log")
+
+    file_handler_exists = any(
+        isinstance(handler, logging.FileHandler)
+        and handler.baseFilename == log_path
+        for handler in logger.handlers
     )
+
+    if not file_handler_exists:
+        file_handler = logging.FileHandler(
+            log_path,
+            encoding="utf-8"
+        )
+        file_handler.setLevel(logging.ERROR)
+        file_handler.setFormatter(logging.Formatter(
+            "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+        ))
+        logger.addHandler(file_handler)
+
+    stream_handler_exists = any(
+        isinstance(handler, logging.StreamHandler)
+        and not isinstance(handler, logging.FileHandler)
+        for handler in logger.handlers
+    )
+
+    if not stream_handler_exists:
+        stream_handler = logging.StreamHandler()
+        stream_handler.setLevel(logging.ERROR)
+        stream_handler.setFormatter(logging.Formatter(
+            "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+        ))
+        logger.addHandler(stream_handler)
 
 
 def create_app():
     configure_logging()
 
     app = Flask(__name__)
-
     app.config.from_object(Config)
 
     CORS(app)
@@ -46,6 +72,8 @@ def create_app():
     app.register_blueprint(product_bp)
     app.register_blueprint(product_db_bp)
     app.register_blueprint(advanced_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(val_bp)
 
     register_error_handlers(app)
 

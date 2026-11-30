@@ -1,7 +1,9 @@
 
 import logging
+
 from flask import jsonify, request
 from werkzeug.exceptions import HTTPException
+
 
 logger = logging.getLogger("backend_error_logger")
 
@@ -16,7 +18,7 @@ def register_error_handlers(app):
             "message": getattr(
                 error,
                 "description",
-                "Permintaan tidak valid atau format JSON rusak"
+                "Permintaan tidak valid atau format JSON rusak."
             )
         }), 400
 
@@ -25,7 +27,10 @@ def register_error_handlers(app):
         return jsonify({
             "status": "error",
             "code": 404,
-            "message": f"Endpoint URI '{request.path}' tidak ditemukan pada server"
+            "message": (
+                f"Endpoint URI '{request.path}' "
+                "tidak ditemukan pada server."
+            )
         }), 404
 
     @app.errorhandler(405)
@@ -33,24 +38,49 @@ def register_error_handlers(app):
         return jsonify({
             "status": "error",
             "code": 405,
-            "message": f"Metode HTTP '{request.method}' tidak diizinkan untuk endpoint '{request.path}'"
+            "message": (
+                f"Metode HTTP '{request.method}' tidak diizinkan "
+                f"untuk endpoint '{request.path}'."
+            )
         }), 405
 
     @app.errorhandler(Exception)
     def unhandled_exception_handler(error):
+
         if isinstance(error, HTTPException):
+            status_code = error.code or 500
+
+            if status_code >= 500:
+                logger.error(
+                    "HTTP Server Error %s pada %s %s: %s",
+                    status_code,
+                    request.method,
+                    request.path,
+                    error.description
+                )
+
             return jsonify({
                 "status": "error",
-                "code": error.code,
-                "message": error.description
-            }), error.code
+                "code": status_code,
+                "message": (
+                    "Terjadi kesalahan internal pada server."
+                    if status_code >= 500
+                    else error.description
+                )
+            }), status_code
 
         logger.exception(
-            f"Unhandled Server Error pada {request.method} {request.path}: {str(error)}"
+            "Unhandled Server Error pada %s %s: %s",
+            request.method,
+            request.path,
+            str(error)
         )
 
         return jsonify({
             "status": "error",
             "code": 500,
-            "message": "Terjadi kesalahan internal pada server. Silakan hubungi administrator."
+            "message": (
+                "Terjadi kesalahan internal pada server. "
+                "Silakan hubungi administrator."
+            )
         }), 500
