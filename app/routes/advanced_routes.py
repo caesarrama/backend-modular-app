@@ -3,7 +3,9 @@ import logging
 
 from flask import Blueprint, request, jsonify
 from marshmallow import ValidationError
+from flask_jwt_extended import jwt_required
 
+from app.routes.auth_routes import role_required
 from app.models.product_model import db
 from app.models.category_product_models import Category, ProductItem
 from app.schemas.product_schema import ProductSchema
@@ -21,6 +23,7 @@ logger = logging.getLogger("backend_error_logger")
 
 
 @advanced_bp.route("/products", methods=["GET"])
+@jwt_required()
 def get_advanced_products():
     page = request.args.get("page", 1, type=int)
     per_page = request.args.get("per_page", 5, type=int)
@@ -65,6 +68,8 @@ def get_advanced_products():
 
 
 @advanced_bp.route("/products/transaction-demo", methods=["POST"])
+@jwt_required()
+@role_required("admin")
 def create_product_transaction():
     try:
         data = product_schema.load(request.get_json())

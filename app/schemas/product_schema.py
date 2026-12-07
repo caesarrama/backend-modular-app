@@ -1,5 +1,12 @@
-﻿
-from marshmallow import Schema, fields, validate, validates, ValidationError, EXCLUDE
+
+from marshmallow import (
+    Schema,
+    fields,
+    validate,
+    validates,
+    ValidationError,
+    EXCLUDE
+)
 
 
 class ProductSchema(Schema):
@@ -59,3 +66,4 @@ class ProductSchema(Schema):
             raise ValidationError(
                 "Kategori tidak boleh hanya berisi spasi."
             )
+

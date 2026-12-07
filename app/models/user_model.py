@@ -1,4 +1,4 @@
-
+from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from app.models.product_model import db
@@ -13,6 +13,7 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     age = db.Column(db.Integer, nullable=True)
     role = db.Column(db.String(10), nullable=False, default="user")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -26,5 +27,6 @@ class User(db.Model):
             "username": self.username,
             "email": self.email,
             "age": self.age,
-            "role": self.role
+            "role": self.role,
+            "created_at": self.created_at.isoformat() if self.created_at else None
         }

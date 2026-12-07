@@ -1,9 +1,10 @@
-
 import logging
 
 from flask import Blueprint, request
 from marshmallow import ValidationError
+from flask_jwt_extended import jwt_required
 
+from app.routes.auth_routes import role_required
 from app.models.product_model import db
 from app.models.category_product_models import Category, ProductItem
 from app.schemas.product_schema import ProductSchema
@@ -29,8 +30,8 @@ def product_to_dict(product):
         "category_id": product.category_id
     }
 
-
 @product_db_bp.route("", methods=["GET"])
+@jwt_required()
 def get_products():
     products = ProductItem.query.order_by(ProductItem.id.asc()).all()
     data = [product_to_dict(product) for product in products]
@@ -38,6 +39,8 @@ def get_products():
 
 
 @product_db_bp.route("", methods=["POST"])
+@jwt_required()
+@role_required("admin")
 def create_product():
     try:
         data = product_schema.load(request.get_json())
@@ -90,6 +93,8 @@ def create_product():
 
 
 @product_db_bp.route("/<int:product_id>", methods=["PUT"])
+@jwt_required()
+@role_required("admin")
 def update_product(product_id):
     product = db.session.get(ProductItem, product_id)
 
@@ -139,6 +144,8 @@ def update_product(product_id):
 
 
 @product_db_bp.route("/<int:product_id>", methods=["DELETE"])
+@jwt_required()
+@role_required("admin")
 def delete_product(product_id):
     product = db.session.get(ProductItem, product_id)
 
@@ -158,3 +165,4 @@ def delete_product(product_id):
         db.session.rollback()
         logger.exception("Gagal menghapus produk")
         return error_response("Gagal menghapus produk", 500)
+

@@ -4,8 +4,10 @@ import logging
 
 from flask import Flask
 from flask_cors import CORS
+from flask_jwt_extended import JWTManager
 
 from app.config import Config
+from app.extensions.mongo import init_mongo
 from app.models.product_model import db
 from app.models.category_product_models import Category, ProductItem
 
@@ -64,6 +66,32 @@ def create_app():
 
     app = Flask(__name__)
     app.config.from_object(Config)
+
+    # Inisialisasi MongoDB
+    init_mongo(app)
+
+    jwt = JWTManager(app)
+
+    @jwt.unauthorized_loader
+    def missing_token_callback(error):
+        return {
+            "status": "fail",
+            "message": "Token akses diperlukan."
+        }, 401
+
+    @jwt.invalid_token_loader
+    def invalid_token_callback(error):
+        return {
+            "status": "fail",
+            "message": "Token tidak valid."
+        }, 401
+
+    @jwt.expired_token_loader
+    def expired_token_callback(jwt_header, jwt_payload):
+        return {
+            "status": "fail",
+            "message": "Token sudah kedaluwarsa."
+        }, 401
 
     CORS(app)
 

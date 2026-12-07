@@ -58,14 +58,6 @@ class UserRegisterSchema(Schema):
         )
     )
 
-    role = fields.Str(
-        load_default="user",
-        validate=validate.OneOf(
-            ["user", "admin"],
-            error="Role hanya diperbolehkan 'user' atau 'admin'."
-        )
-    )
-
     @validates("username")
     def validate_reserved_username(self, value, **kwargs):
         reserved = {"admin", "root", "superuser", "system"}
@@ -74,3 +66,31 @@ class UserRegisterSchema(Schema):
             raise ValidationError(
                 f"Username '{value}' dilindungi sistem dan tidak dapat digunakan."
             )
+
+
+class UserLoginSchema(Schema):
+
+    class Meta:
+        unknown = EXCLUDE
+
+    username = fields.Str(
+        required=True,
+        validate=validate.Length(
+            min=1,
+            error="Username wajib diisi."
+        ),
+        error_messages={
+            "required": "Field username wajib diisi."
+        }
+    )
+
+    password = fields.Str(
+        required=True,
+        validate=validate.Length(
+            min=1,
+            error="Password wajib diisi."
+        ),
+        error_messages={
+            "required": "Field password wajib diisi."
+        }
+    )

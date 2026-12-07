@@ -1,12 +1,24 @@
 
-from datetime import datetime, timedelta, timezone
+from functools import wraps
 
-import jwt
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify
 from marshmallow import ValidationError
 
-from app.schemas.user_schema import UserRegisterSchema
+from flask_jwt_extended import (
+    create_access_token,
+    jwt_required,
+    get_jwt_identity,
+    get_jwt
+)
+
+from app.schemas.user_schema import (
+    UserRegisterSchema,
+    UserLoginSchema
+)
 from app.services.auth_service import AuthService
+from app.services.audit_service import AuditService
+from app.models.user_model import User
+from app.models.product_model import db
 
 
 auth_bp = Blueprint(
@@ -16,10 +28,34 @@ auth_bp = Blueprint(
 )
 
 register_schema = UserRegisterSchema()
+login_schema = UserLoginSchema()
 
 
+# Decorator untuk membatasi akses berdasarkan role
+def role_required(*allowed_roles):
+    def decorator(fn):
+
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            claims = get_jwt()
+
+            if claims.get("role") not in allowed_roles:
+                return jsonify({
+                    "status": "fail",
+                    "message": "Anda tidak memiliki hak akses."
+                }), 403
+
+            return fn(*args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
+# REGISTER
 @auth_bp.route("/register", methods=["POST"])
 def register():
+
     if not request.is_json:
         return jsonify({
             "status": "fail",
@@ -51,43 +87,100 @@ def register():
         }), 409
 
 
+
+# LOGIN
 @auth_bp.route("/login", methods=["POST"])
 def login():
+
     if not request.is_json:
+        AuditService.log_login(
+            username=None,
+            status="failed",
+            description="Content-Type bukan application/json"
+        )
+
         return jsonify({
             "status": "fail",
             "message": "Content-Type harus application/json"
         }), 400
 
-    data = request.get_json(silent=True) or {}
-
-    username = data.get("username")
-    password = data.get("password")
-
-    if not isinstance(username, str) or not isinstance(password, str):
-        return jsonify({
-            "status": "fail",
-            "message": "Username dan password wajib diisi"
-        }), 400
-
     try:
-        user = AuthService.login(username, password)
+        data = login_schema.load(request.get_json())
 
-        token = jwt.encode({
-            "user_id": user.id,
-            "role": user.role,
-            "exp": datetime.now(timezone.utc) + timedelta(hours=2)
-        }, current_app.config["SECRET_KEY"], algorithm="HS256")
+        user = AuthService.login(
+            data["username"],
+            data["password"]
+        )
+
+        access_token = create_access_token(
+            identity=str(user.id),
+            additional_claims={
+                "username": user.username,
+                "role": user.role
+            }
+        )
+
+        # Catat login berhasil
+        AuditService.log_login(
+            username=user.username,
+            status="success",
+            role=user.role,
+            description="Login berhasil"
+        )
 
         return jsonify({
             "status": "success",
             "message": "Login berhasil",
-            "token": token,
+            "access_token": access_token,
             "data": user.to_dict()
         }), 200
 
+    except ValidationError as error:
+
+        raw_data = request.get_json(silent=True) or {}
+        username = (
+            raw_data.get("username")
+            if isinstance(raw_data, dict)
+            else None
+        )
+
+        # Catat login gagal karena validasi
+        AuditService.log_login(
+            username=username,
+            status="failed",
+            description="Validasi login gagal"
+        )
+
+        return jsonify({
+            "status": "fail",
+            "message": "Validasi login gagal",
+            "errors": error.messages
+        }), 422
+
     except ValueError as error:
+
+        # Catat login gagal karena username/password salah
+        AuditService.log_login(
+            username=data.get("username"),
+            status="failed",
+            description="Username atau password salah"
+        )
+
         return jsonify({
             "status": "fail",
             "message": str(error)
         }), 401
+
+
+# ADMIN ONLY - Hanya role admin
+@auth_bp.route("/admin-only", methods=["GET"])
+@jwt_required()
+@role_required("admin")
+def admin_only():
+
+    return jsonify({
+        "status": "success",
+        "message": "Selamat datang, Admin!",
+        "data": get_jwt()
+    }), 200
+
