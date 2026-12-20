@@ -2,12 +2,12 @@
 import os
 import logging
 
-from flask import Flask
+from flask import Flask, jsonify
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager
 
 from app.config import Config
 from app.extensions.mongo import init_mongo
+from app.extensions.security import jwt, limiter
 from app.models.product_model import db
 from app.models.category_product_models import Category, ProductItem
 
@@ -70,7 +70,8 @@ def create_app():
     # Inisialisasi MongoDB
     init_mongo(app)
 
-    jwt = JWTManager(app)
+    # Inisialisasi JWT
+    jwt.init_app(app)
 
     @jwt.unauthorized_loader
     def missing_token_callback(error):
@@ -93,16 +94,60 @@ def create_app():
             "message": "Token sudah kedaluwarsa."
         }, 401
 
-    CORS(app)
+    # Inisialisasi Rate Limiter
+    limiter.init_app(app)
 
+    # Konfigurasi CORS dengan whitelist
+    CORS(
+        app,
+        resources={
+            r"/api/*": {
+                "origins": app.config["ALLOWED_ORIGINS"]
+            }
+        },
+        methods=[
+            "GET",
+            "POST",
+            "PUT",
+            "DELETE",
+            "OPTIONS"
+        ],
+        allow_headers=[
+            "Content-Type",
+            "Authorization"
+        ],
+        supports_credentials=False
+    )
+
+    # Security Headers
+    @app.after_request
+    def add_security_headers(response):
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Cache-Control"] = "no-store"
+
+        return response
+
+    # Handler khusus Rate Limit
+    @app.errorhandler(429)
+    def ratelimit_handler(error):
+        return jsonify({
+            "status": "fail",
+            "code": 429,
+            "message": "Terlalu banyak permintaan. Silakan coba lagi nanti."
+        }), 429
+
+    # Inisialisasi database
     db.init_app(app)
 
+    # Registrasi Blueprint
     app.register_blueprint(product_bp)
     app.register_blueprint(product_db_bp)
     app.register_blueprint(advanced_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(val_bp)
 
+    # Registrasi global error handler
     register_error_handlers(app)
 
     with app.app_context():

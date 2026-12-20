@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | TaniKatalog</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="login-page">
+
+    <main class="login-wrapper">
+
+        <!-- Bagian kiri -->
+        <section class="login-visual">
+            <div class="login-brand">
+                <div class="brand-icon">🌱</div>
+                <span>TaniKatalog</span>
+            </div>
+
+            <div class="visual-content">
+                <span class="visual-label">SELAMAT DATANG</span>
+
+                <h1>
+                    Kelola Produk<br>
+                    Pertanian Jadi<br>
+                    Lebih <span>Mudah.</span>
+                </h1>
+
+                <p>
+                    Platform pengelolaan katalog produk pertanian
+                    yang membantu menghadirkan informasi secara
+                    praktis, terstruktur, dan mudah diakses.
+                </p>
+
+                <div class="visual-decoration">
+                    <div class="plant-circle">🌿</div>
+                    <div class="decoration-text">
+                        <strong>Pertanian Digital</strong>
+                        <small>Inovasi untuk produk lokal Indonesia</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visual-footer">
+                © 2026 TaniKatalog
+            </div>
+        </section>
+
+        <!-- Bagian kanan -->
+        <section class="login-form-section">
+
+            <div class="login-card">
+
+                <div class="mobile-brand">
+                    <div class="brand-icon">🌱</div>
+                    <span>TaniKatalog</span>
+                </div>
+
+                <div class="login-heading">
+                    <span class="login-tag">LOGIN ACCOUNT</span>
+                    <h2>Selamat Datang!</h2>
+                    <p>Silakan masuk untuk melanjutkan aktivitas Anda.</p>
+                </div>
+
+                <form id="loginForm">
+
+                    <div class="form-group">
+                        <label for="username">Username</label>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon">👤</span>
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                placeholder="Masukkan username"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔒</span>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Masukkan password"
+                                autocomplete="current-password"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <button type="submit" id="loginButton">
+                        <span>Masuk Sekarang</span>
+                        <span class="button-arrow">→</span>
+                    </button>
+
+                    <p id="loginMessage" role="status" aria-live="polite"></p>
+
+                </form>
+
+                <div class="login-bottom">
+                    <span>🌿</span>
+                    <p>Mendukung produk lokal dan pertanian Indonesia.</p>
+                </div>
+
+            </div>
+
+            <div class="form-footer">
+                TaniKatalog · Sistem Informasi Produk Pertanian
+            </div>
+
+        </section>
+
+    </main>
+
+    <script type="module" src="assets/js/login.js"></script>
+</body>
+</html>

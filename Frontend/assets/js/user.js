@@ -1,6 +1,8 @@
 
 import {
-    fetchPaginatedProducts
+    fetchPaginatedProducts,
+    verifyLogin,
+    logoutUser
 } from "./api_service.js";
 
 // Pengaturan halaman
@@ -17,27 +19,40 @@ const btnPrev = document.getElementById("btn-prev");
 const btnNext = document.getElementById("btn-next");
 const paginationInfo = document.getElementById("pagination-info");
 
+// Tombol logout
+const btnLogout = document.getElementById("btn-logout");
+
+if (btnLogout) {
+    btnLogout.addEventListener("click", () => {
+        const confirmed = confirm("Apakah kamu yakin ingin logout?");
+
+        if (confirmed) {
+            logoutUser();
+        }
+    });
+}
+
 // Ilustrasi berdasarkan kategori produk
 const categoryImages = {
     "makanan": {
         image: "https://images.unsplash.com/photo-1518843875459-f738682238a6?w=700",
-        icon: "🥬"
+        icon: "ðŸ¥¬"
     },
     "minuman": {
         image: "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=700",
-        icon: "☕"
+        icon: "â˜•"
     },
     "pertanian": {
         image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=700",
-        icon: "🌱"
+        icon: "ðŸŒ±"
     },
     "perkebunan": {
         image: "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=700",
-        icon: "🌳"
+        icon: "ðŸŒ³"
     },
     "default": {
         image: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=700",
-        icon: "🌾"
+        icon: "ðŸŒ¾"
     }
 };
 
@@ -66,7 +81,7 @@ function createElement(tag, className, text = "") {
 async function loadProducts() {
     productGrid.innerHTML = `
         <div class="product-loading">
-            <span>🌱</span>
+            <span>ðŸŒ±</span>
             <p>Memuat produk...</p>
         </div>
     `;
@@ -103,7 +118,7 @@ function renderProducts(products) {
         const empty = createElement(
             "div",
             "product-empty",
-            "🔎 Produk tidak ditemukan. Coba kata kunci lainnya."
+            "ðŸ”Ž Produk tidak ditemukan. Coba kata kunci lainnya."
         );
 
         productGrid.appendChild(empty);
@@ -184,7 +199,7 @@ function renderPagination(pagination) {
     const totalPages = pagination.total_pages;
 
     paginationInfo.textContent =
-        `Halaman ${pagination.current_page} dari ${totalPages} • ` +
+        `Halaman ${pagination.current_page} dari ${totalPages} â€¢ ` +
         `${pagination.total_items} produk`;
 
     btnPrev.disabled = currentPage <= 1;
@@ -229,5 +244,5 @@ btnNext.addEventListener("click", () => {
     loadProducts();
 });
 
-// Memuat produk ketika halaman dibuka
+// Memuat katalog produk tanpa harus login
 loadProducts();

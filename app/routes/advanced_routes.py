@@ -22,8 +22,8 @@ product_schema = ProductSchema()
 logger = logging.getLogger("backend_error_logger")
 
 
+# Mengambil data produk secara publik tanpa login
 @advanced_bp.route("/products", methods=["GET"])
-@jwt_required()
 def get_advanced_products():
     page = request.args.get("page", 1, type=int)
     per_page = request.args.get("per_page", 5, type=int)
@@ -67,6 +67,7 @@ def get_advanced_products():
     })
 
 
+# Menambahkan produk melalui transaksi (khusus admin)
 @advanced_bp.route("/products/transaction-demo", methods=["POST"])
 @jwt_required()
 @role_required("admin")

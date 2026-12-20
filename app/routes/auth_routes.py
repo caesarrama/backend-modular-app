@@ -1,4 +1,4 @@
-
+from app.extensions.security import limiter
 from functools import wraps
 
 from flask import Blueprint, request, jsonify
@@ -54,6 +54,7 @@ def role_required(*allowed_roles):
 
 # REGISTER
 @auth_bp.route("/register", methods=["POST"])
+@limiter.limit("5 per minute")
 def register():
 
     if not request.is_json:
@@ -90,6 +91,7 @@ def register():
 
 # LOGIN
 @auth_bp.route("/login", methods=["POST"])
+@limiter.limit("5 per minute")
 def login():
 
     if not request.is_json:

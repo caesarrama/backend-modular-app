@@ -1,24 +1,19 @@
 
 import {
     fetchPaginatedProducts,
-    createProductTransaction,
-    deleteProductById
+    loginUser,
+    registerUser
 } from "./api_service.js";
 
-// Pengaturan pagination
+// ========================================
+// PENGATURAN KATALOG
+// ========================================
+
 let currentPage = 1;
 const perPage = 5;
 let currentSearch = "";
 
-// Mengambil elemen HTML
-const transactionForm = document.getElementById("transaction-form");
-const categoryName = document.getElementById("category_name");
-const productName = document.getElementById("product_name");
-const productPrice = document.getElementById("price");
-
-const feedbackMsg = document.getElementById("feedback-msg");
-const productTbody = document.getElementById("product-tbody");
-
+const productGrid = document.getElementById("product-grid");
 const searchInput = document.getElementById("search-input");
 const searchButton = document.getElementById("btn-search");
 const resetButton = document.getElementById("btn-reset");
@@ -26,107 +21,382 @@ const resetButton = document.getElementById("btn-reset");
 const paginationInfo = document.getElementById("pagination-info");
 const prevButton = document.getElementById("btn-prev");
 const nextButton = document.getElementById("btn-next");
+const catalogStatus = document.getElementById("catalog-status");
 
-// Format harga menjadi Rupiah
+// ========================================
+// ELEMEN LOGIN DAN REGISTER
+// ========================================
+
+const loginModal = document.getElementById("login-modal");
+const registerModal = document.getElementById("register-modal");
+
+const loginForm = document.getElementById("login-form");
+const registerForm = document.getElementById("register-form");
+
+const loginMessage = document.getElementById("login-message");
+const registerMessage = document.getElementById("register-message");
+
+const btnOpenLogin = document.getElementById("btn-open-login");
+const btnOpenRegister = document.getElementById("btn-open-register");
+
+const btnSwitchRegister = document.getElementById("switch-to-register");
+const btnSwitchLogin = document.getElementById("switch-to-login");
+
+// ========================================
+// FORMAT HARGA
+// ========================================
+
 function formatRupiah(price) {
     return Number(price).toLocaleString("id-ID");
 }
 
-// Menampilkan pesan
-function showFeedback(message, type) {
-    feedbackMsg.textContent = message;
-    feedbackMsg.className = type;
+// ========================================
+// POPUP LOGIN DAN REGISTER
+// ========================================
+
+function openModal(modal) {
+    if (!modal) return;
+
+    closeAllModals();
+
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
 }
 
-// Memuat katalog produk dari backend
-async function loadCatalog() {
-    productTbody.innerHTML = `
-        <tr>
-            <td colspan="5">Memuat data produk...</td>
-        </tr>
-    `;
+function closeModal(modal) {
+    if (!modal) return;
+
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+
+    if (
+        !loginModal.classList.contains("active") &&
+        !registerModal.classList.contains("active")
+    ) {
+        document.body.classList.remove("modal-open");
+    }
+}
+
+function closeAllModals() {
+    closeModal(loginModal);
+    closeModal(registerModal);
+}
+
+btnOpenLogin.addEventListener("click", () => {
+    openModal(loginModal);
+});
+
+btnOpenRegister.addEventListener("click", () => {
+    openModal(registerModal);
+});
+
+btnSwitchRegister.addEventListener("click", () => {
+    openModal(registerModal);
+});
+
+btnSwitchLogin.addEventListener("click", () => {
+    openModal(loginModal);
+});
+
+// Tombol tutup popup
+document.querySelectorAll("[data-close-modal]").forEach(button => {
+    button.addEventListener("click", closeAllModals);
+});
+
+// Klik area luar popup
+document.querySelectorAll(".auth-modal").forEach(modal => {
+    modal.addEventListener("click", event => {
+        if (event.target === modal) {
+            closeModal(modal);
+        }
+    });
+});
+
+// Tutup popup dengan tombol Escape
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeAllModals();
+    }
+});
+
+// ========================================
+// LOGIN
+// ========================================
+
+loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    loginMessage.textContent = "";
+    loginMessage.className = "auth-message";
+
+    const payload = {
+        username: document.getElementById("login-username").value.trim(),
+        password: document.getElementById("login-password").value
+    };
+
+    if (!payload.username || !payload.password) {
+        loginMessage.textContent = "Username dan password wajib diisi.";
+        loginMessage.classList.add("error");
+        return;
+    }
+
+    const submitButton = loginForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Memproses...";
 
     try {
-        const envelope = await fetchPaginatedProducts(
+        const result = await loginUser(payload);
+
+        const token = result.access_token;
+        const user = result.data;
+
+        if (!token) {
+            throw new Error("Token login tidak ditemukan.");
+        }
+
+        localStorage.setItem("access_token", token);
+        localStorage.setItem("user_data", JSON.stringify(user));
+
+        loginMessage.textContent = "Login berhasil!";
+        loginMessage.classList.add("success");
+
+        // Admin diarahkan ke dashboard
+        if (user && user.role === "admin") {
+            window.location.href = "./admin.html";
+            return;
+        }
+
+        // User biasa tetap di halaman utama
+        closeAllModals();
+        loginForm.reset();
+
+        alert("Login berhasil! Selamat datang di TaniKatalog.");
+
+        updateNavigationAfterLogin();
+
+    } catch (error) {
+        loginMessage.textContent = error.message;
+        loginMessage.classList.add("error");
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Login Sekarang →";
+    }
+});
+
+// ========================================
+// REGISTER
+// ========================================
+
+registerForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    registerMessage.textContent = "";
+    registerMessage.className = "auth-message";
+
+    const payload = {
+        username: document.getElementById("register-username").value.trim(),
+        email: document.getElementById("register-email").value.trim(),
+        password: document.getElementById("register-password").value
+    };
+
+    if (
+        payload.username.length < 4 ||
+        payload.username.length > 30
+    ) {
+        registerMessage.textContent =
+            "Username harus terdiri dari 4 sampai 30 karakter.";
+
+        registerMessage.classList.add("error");
+        return;
+    }
+
+    if (payload.password.length < 8) {
+        registerMessage.textContent =
+            "Password minimal terdiri dari 8 karakter.";
+
+        registerMessage.classList.add("error");
+        return;
+    }
+
+    const submitButton = registerForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Mendaftarkan...";
+
+    try {
+        const result = await registerUser(payload);
+
+        registerForm.reset();
+
+        closeAllModals();
+        openModal(loginModal);
+
+        loginMessage.textContent =
+            result.message || "Registrasi berhasil! Silakan login.";
+
+        loginMessage.className = "auth-message success";
+
+    } catch (error) {
+        registerMessage.textContent = error.message;
+        registerMessage.classList.add("error");
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Daftar Sekarang →";
+    }
+});
+
+// ========================================
+// UPDATE NAVBAR SETELAH LOGIN
+// ========================================
+
+
+function updateNavigationAfterLogin() {
+    const userData = localStorage.getItem("user_data");
+    const token = localStorage.getItem("access_token");
+
+    if (!userData || !token) return;
+
+    try {
+        const user = JSON.parse(userData);
+
+        // Tampilkan informasi akun
+        btnOpenLogin.textContent = user.username
+            ? `Akun: ${user.username}`
+            : "Sudah Login";
+
+        btnOpenLogin.disabled = true;
+
+        // Tombol kedua berubah menjadi logout
+        btnOpenRegister.textContent = "Keluar";
+        btnOpenRegister.onclick = () => {
+            const confirmed = confirm("Apakah kamu yakin ingin logout?");
+
+            if (confirmed) {
+                localStorage.removeItem("access_token");
+                localStorage.removeItem("user_data");
+                window.location.reload();
+            }
+        };
+
+    } catch (error) {
+        console.error("Data pengguna tidak valid:", error);
+
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("user_data");
+    }
+}
+
+
+// ========================================
+// MEMUAT KATALOG PUBLIK
+// ========================================
+
+async function loadCatalog() {
+    productGrid.innerHTML = `
+        <div class="product-loading">
+            Memuat data produk...
+        </div>
+    `;
+
+    catalogStatus.textContent = "Mengambil data produk...";
+
+    try {
+        const result = await fetchPaginatedProducts(
             currentPage,
             perPage,
             currentSearch
         );
 
-        const products = envelope.data || [];
-        const pagination = envelope.pagination;
+        const products = result.data || [];
+        const pagination = result.pagination;
 
         renderProducts(products);
         renderPagination(pagination);
 
+        catalogStatus.textContent =
+            `Menampilkan ${products.length} produk pada halaman ini.`;
+
     } catch (error) {
-        productTbody.innerHTML = `
-            <tr>
-                <td colspan="5">Gagal memuat produk: ${error.message}</td>
-            </tr>
+        productGrid.innerHTML = `
+            <div class="product-empty">
+                Gagal memuat katalog: ${error.message}
+            </div>
         `;
 
-        paginationInfo.textContent = "Data pagination tidak tersedia.";
+        catalogStatus.textContent = "Katalog tidak dapat dimuat.";
+        paginationInfo.textContent = "Informasi halaman tidak tersedia.";
+
+        prevButton.disabled = true;
+        nextButton.disabled = true;
     }
 }
 
-// Menampilkan produk dalam tabel
+// ========================================
+// MENAMPILKAN KARTU PRODUK
+// ========================================
+
 function renderProducts(products) {
-    productTbody.replaceChildren();
+    productGrid.replaceChildren();
 
-    if (products.length === 0) {
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
+    if (!products || products.length === 0) {
+        const emptyMessage = document.createElement("div");
 
-        cell.colSpan = 5;
-        cell.textContent = "Belum ada produk.";
+        emptyMessage.className = "product-empty";
+        emptyMessage.textContent = "Produk belum tersedia.";
 
-        row.appendChild(cell);
-        productTbody.appendChild(row);
+        productGrid.appendChild(emptyMessage);
         return;
     }
 
-    products.forEach((product, index) => {
-        const row = document.createElement("tr");
+    products.forEach(product => {
+        const card = document.createElement("article");
+        card.className = "product-card";
 
-        const numberCell = document.createElement("td");
-        numberCell.textContent = (currentPage - 1) * perPage + index + 1;
+        const image = document.createElement("div");
+        image.className = "product-image";
+        image.textContent = "🌾";
 
-        const nameCell = document.createElement("td");
-        nameCell.textContent = product.name;
+        const content = document.createElement("div");
+        content.className = "product-content";
 
-        const categoryCell = document.createElement("td");
-        categoryCell.textContent = product.category || "-";
+        const category = document.createElement("span");
+        category.className = "product-category";
+        category.textContent = product.category || "Umum";
 
-        const priceCell = document.createElement("td");
-        priceCell.textContent = `Rp ${formatRupiah(product.price)}`;
+        const name = document.createElement("h3");
+        name.className = "product-name";
+        name.textContent = product.name;
 
-        const actionCell = document.createElement("td");
+        const price = document.createElement("p");
+        price.className = "product-price";
+        price.textContent = `Rp ${formatRupiah(product.price)}`;
 
-        const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.textContent = "Hapus";
-        deleteButton.className = "btn-delete";
-        deleteButton.dataset.id = product.id;
+        content.append(category, name, price);
+        card.append(image, content);
 
-        actionCell.appendChild(deleteButton);
-
-        row.append(
-            numberCell,
-            nameCell,
-            categoryCell,
-            priceCell,
-            actionCell
-        );
-
-        productTbody.appendChild(row);
+        productGrid.appendChild(card);
     });
 }
 
-// Menampilkan informasi pagination
+// ========================================
+// PAGINATION
+// ========================================
+
 function renderPagination(pagination) {
     if (!pagination) {
-        paginationInfo.textContent = "Informasi halaman tidak tersedia.";
+        paginationInfo.textContent =
+            "Informasi halaman tidak tersedia.";
+
+        prevButton.disabled = true;
+        nextButton.disabled = true;
         return;
     }
 
@@ -137,88 +407,36 @@ function renderPagination(pagination) {
         `Total produk: ${pagination.total_items}`;
 
     prevButton.disabled = currentPage <= 1;
-    nextButton.disabled = currentPage >= totalPages || totalPages === 0;
+
+    nextButton.disabled =
+        currentPage >= totalPages || totalPages === 0;
 }
 
-// Menambahkan produk baru
-transactionForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
+// ========================================
+// PENCARIAN PRODUK
+// ========================================
 
-    const payload = {
-        category_name: categoryName.value.trim(),
-        product_name: productName.value.trim(),
-        price: Number(productPrice.value)
-    };
-
-    if (
-        !payload.category_name ||
-        !payload.product_name ||
-        payload.price <= 0
-    ) {
-        showFeedback("Semua data harus diisi dengan benar.", "error");
-        return;
-    }
-
-    try {
-        const result = await createProductTransaction(payload);
-
-        showFeedback(
-            result.message || "Produk berhasil ditambahkan!",
-            "success"
-        );
-
-        transactionForm.reset();
-        currentPage = 1;
-
-        await loadCatalog();
-
-    } catch (error) {
-        showFeedback(error.message, "error");
-    }
-});
-
-// Menghapus produk berdasarkan ID
-productTbody.addEventListener("click", async function(event) {
-    if (!event.target.classList.contains("btn-delete")) {
-        return;
-    }
-
-    const id = event.target.dataset.id;
-
-    if (!confirm("Apakah kamu yakin ingin menghapus produk ini?")) {
-        return;
-    }
-
-    try {
-        await deleteProductById(id);
-
-        showFeedback("Produk berhasil dihapus!", "success");
-
-        await loadCatalog();
-
-    } catch (error) {
-        showFeedback(error.message, "error");
-    }
-});
-
-// Melakukan pencarian produk
 function searchProducts() {
     currentSearch = searchInput.value.trim();
     currentPage = 1;
+
     loadCatalog();
 }
 
 searchButton.addEventListener("click", searchProducts);
 
-searchInput.addEventListener("keydown", function(event) {
+searchInput.addEventListener("keydown", event => {
     if (event.key === "Enter") {
         event.preventDefault();
         searchProducts();
     }
 });
 
-// Mereset pencarian
-resetButton.addEventListener("click", function() {
+// ========================================
+// RESET PENCARIAN
+// ========================================
+
+resetButton.addEventListener("click", () => {
     searchInput.value = "";
     currentSearch = "";
     currentPage = 1;
@@ -226,19 +444,29 @@ resetButton.addEventListener("click", function() {
     loadCatalog();
 });
 
-// Tombol halaman sebelumnya
-prevButton.addEventListener("click", function() {
+// ========================================
+// HALAMAN SEBELUMNYA
+// ========================================
+
+prevButton.addEventListener("click", () => {
     if (currentPage > 1) {
         currentPage--;
         loadCatalog();
     }
 });
 
-// Tombol halaman berikutnya
-nextButton.addEventListener("click", function() {
+// ========================================
+// HALAMAN SELANJUTNYA
+// ========================================
+
+nextButton.addEventListener("click", () => {
     currentPage++;
     loadCatalog();
 });
 
-// Memuat katalog saat halaman dibuka
+// ========================================
+// INISIALISASI HALAMAN
+// ========================================
+
+updateNavigationAfterLogin();
 loadCatalog();

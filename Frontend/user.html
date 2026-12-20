@@ -9,6 +9,7 @@
 </head>
 <body class="user-page">
 
+    <!-- NAVBAR -->
     <nav class="user-navbar">
         <div class="user-brand">
             <span class="brand-icon">🌱</span>
@@ -18,35 +19,20 @@
             </div>
         </div>
 
-        <a href="index.html" class="user-home-link">
-            ← Kembali ke Beranda
-        </a>
+        <div class="user-navbar-actions">
+            <a href="index.html" class="user-home-link">
+                Beranda
+            </a>
+            <button type="button" id="btn-logout" class="user-logout-btn">
+                Keluar dari Akun
+            </button>
+        </div>
     </nav>
 
-    <main>
-        <section class="user-hero">
-            <div class="user-hero-content">
-                <span class="hero-label">🌾 PRODUK LOKAL, KUALITAS UNGGUL</span>
-                <h1>Temukan Produk<br>
-                    <span>Terbaik dari Petani Lokal.</span>
-                </h1>
-                <p>
-                    Dukung UMKM pertanian lokal dengan menemukan
-                    berbagai produk pilihan dari sekitar kita.
-                </p>
-                <a href="#katalog" class="hero-button">
-                    Jelajahi Produk ↓
-                </a>
-            </div>
+    <!-- KATALOG -->
+    <main class="user-main">
+        <section class="user-catalog" id="katalog">
 
-            <div class="user-hero-decoration">
-                <span>🌿</span>
-                <span>🌾</span>
-                <span>🍃</span>
-            </div>
-        </section>
-
-        <section class="user-catalog container" id="katalog">
             <div class="user-section-heading">
                 <div>
                     <span class="section-label">PILIHAN PRODUK</span>
@@ -56,8 +42,9 @@
                 <div class="catalog-decoration">🧺</div>
             </div>
 
+            <!-- PENCARIAN -->
             <div class="user-search-box">
-                <span>🔍</span>
+                <span>🔎</span>
                 <input
                     type="text"
                     id="search-input"
@@ -67,6 +54,7 @@
                 <button type="button" id="btn-reset">Reset</button>
             </div>
 
+            <!-- DAFTAR PRODUK -->
             <div class="product-grid" id="product-grid">
                 <div class="product-loading">
                     <span>🌱</span>
@@ -74,8 +62,11 @@
                 </div>
             </div>
 
+            <!-- PAGINATION -->
             <div class="user-pagination">
-                <p id="pagination-info">Memuat informasi halaman...</p>
+                <p id="pagination-info">
+                    Memuat informasi halaman...
+                </p>
 
                 <div class="pagination-buttons">
                     <button type="button" id="btn-prev">
@@ -86,17 +77,9 @@
                     </button>
                 </div>
             </div>
+
         </section>
     </main>
-
-    <footer class="user-footer">
-        <div class="user-brand footer-brand">
-            <span class="brand-icon">🌱</span>
-            <h2>TaniKatalog</h2>
-        </div>
-        <p>Mendukung UMKM lokal, membangun pertanian Indonesia.</p>
-        <span>© 2026 TaniKatalog. All rights reserved.</span>
-    </footer>
 
     <script type="module" src="assets/js/user.js"></script>
 </body>

@@ -3,7 +3,9 @@ import {
     fetchPaginatedProducts,
     createProduct,
     updateProduct,
-    deleteProductById
+    deleteProductById,
+    verifyAdmin,
+    logoutUser
 } from "./api_service.js";
 
 // Pengaturan halaman
@@ -32,6 +34,17 @@ const btnReset = document.getElementById("btn-reset");
 const btnPrev = document.getElementById("btn-prev");
 const btnNext = document.getElementById("btn-next");
 const paginationInfo = document.getElementById("pagination-info");
+
+// Tombol logout
+const btnLogout = document.getElementById("btn-logout");
+
+btnLogout.addEventListener("click", () => {
+    const confirmed = confirm("Apakah kamu yakin ingin logout?");
+
+    if (confirmed) {
+        logoutUser();
+    }
+});
 
 // Menampilkan pesan
 function showFeedback(message, type) {
@@ -285,5 +298,9 @@ btnNext.addEventListener("click", () => {
     loadProducts();
 });
 
-// Memuat data saat halaman dibuka
-loadProducts();
+// Memverifikasi akses admin sebelum memuat halaman
+const isAdmin = await verifyAdmin();
+
+if (isAdmin) {
+    loadProducts();
+}

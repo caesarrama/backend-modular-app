@@ -4,221 +4,395 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaniKatalog | Katalog UMKM Pertanian</title>
+    <meta name="description" content="TaniKatalog - Katalog produk UMKM pertanian Indonesia">
+    <title>TaniKatalog | Produk UMKM Pertanian</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body class="home-page">
 
     <!-- NAVBAR -->
-    <nav class="home-navbar">
+    <header class="home-navbar">
         <div class="home-nav-container">
+
             <a href="index.html" class="home-brand">
-                <span class="home-brand-icon">🌱</span>
-                <span>Tani<span>Katalog.</span></span>
+                <span class="brand-icon">🌿</span>
+                <span>
+                    <strong>TaniKatalog</strong>
+                    <small>UMKM Pertanian</small>
+                </span>
             </a>
 
-            <div class="home-nav-links">
+            <nav class="home-nav-links">
                 <a href="#beranda">Beranda</a>
                 <a href="#fitur">Fitur</a>
+                <a href="#katalog">Katalog</a>
                 <a href="#tentang">Tentang</a>
+            </nav>
+
+            <div class="home-nav-actions">
+                <button type="button" id="btn-open-login"
+                    class="home-secondary-button">
+                    Login
+                </button>
+
+                <button type="button" id="btn-open-register"
+                    class="home-primary-button">
+                    Daftar
+                </button>
             </div>
 
-            <a href="user.html" class="home-nav-button">
-                Jelajahi Produk <span>↗</span>
-            </a>
         </div>
-    </nav>
+    </header>
 
     <main>
 
-        <!-- HERO SECTION -->
+        <!-- HERO -->
         <section class="home-hero" id="beranda">
             <div class="home-hero-container">
 
                 <div class="home-hero-content">
-                    <div class="home-label">
-                        <span></span>
-                        KATALOG UMKM PERTANIAN
-                    </div>
+                    <span class="home-tag">
+                        KATALOG UMKM PERTANIAN INDONESIA
+                    </span>
 
                     <h1>
-                        Hasil Bumi Lokal,
-                        <span>Lebih Mudah Dikenal.</span>
+                        Temukan Produk Pertanian
+                        <span>Lokal Berkualitas</span>
                     </h1>
 
                     <p>
-                        Temukan berbagai produk unggulan dari UMKM pertanian.
-                        Jelajahi hasil bumi lokal dan dukung perkembangan
-                        usaha masyarakat melalui satu platform.
+                        Kenali berbagai produk UMKM pertanian Indonesia
+                        melalui satu katalog yang mudah diakses.
+                        Dukung produk lokal dan bantu kembangkan
+                        potensi pertanian Indonesia.
                     </p>
 
                     <div class="home-hero-actions">
-                        <a href="user.html" class="home-primary-button">
-                            Jelajahi Katalog <span>→</span>
+                        <a href="#katalog" class="home-primary-button">
+                            Lihat Katalog →
                         </a>
 
-                        <a href="#fitur" class="home-secondary-button">
-                            Pelajari Lebih Lanjut
+                        <a href="#tentang" class="home-secondary-button">
+                            Tentang Kami
                         </a>
                     </div>
 
-                    <div class="home-hero-note">
-                        <span>🌾</span>
-                        Mendukung produk lokal, membangun potensi pertanian.
+                    <div class="hero-stat">
+                        <div>
+                            <strong>UMKM</strong>
+                            <span>Dukung produk lokal</span>
+                        </div>
+                        <div>
+                            <strong>Digital</strong>
+                            <span>Akses katalog mudah</span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="home-hero-visual">
                     <div class="home-image-frame">
                         <img
-                            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1000"
-                            alt="Pemandangan area pertanian hijau"
+                            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=900"
+                            alt="Pemandangan lahan pertanian"
                         >
-
-                        <div class="home-image-overlay"></div>
-
-                        <div class="home-floating-card">
-                            <span class="floating-icon">🌿</span>
-                            <div>
-                                <strong>Produk Lokal</strong>
-                                <small>Dari UMKM untuk semua</small>
-                            </div>
-                        </div>
-
-                        <div class="home-image-caption">
-                            <span>🌱</span>
-                            Potensi pertanian Indonesia
+                    </div>
+                    <div class="hero-floating-card">
+                        <span>🌱</span>
+                        <div>
+                            <strong>Produk Lokal</strong>
+                            <small>Dari petani Indonesia</small>
                         </div>
                     </div>
-
-                    <div class="home-decoration home-decoration-one">✳</div>
-                    <div class="home-decoration home-decoration-two">✦</div>
                 </div>
 
             </div>
         </section>
 
-        <!-- FEATURE SECTION -->
+        <!-- FITUR -->
         <section class="home-features" id="fitur">
             <div class="home-section-heading">
-                <span class="home-section-label">APA YANG BISA KAMU LAKUKAN?</span>
-                <h2>Satu Platform, Berbagai Kemudahan.</h2>
+                <span class="section-eyebrow">FITUR PLATFORM</span>
+                <h2>Katalog yang Mudah Digunakan</h2>
                 <p>
-                    TaniKatalog membantu pengguna menemukan produk
-                    sekaligus memudahkan pengelolaan data katalog.
+                    TaniKatalog membantu pengunjung menemukan produk
+                    dan membantu admin mengelola data produk.
                 </p>
             </div>
 
             <div class="home-feature-grid">
 
                 <article class="home-feature-card">
-                    <div class="home-feature-icon green">🛒</div>
-                    <h3>Jelajahi Produk</h3>
+                    <div class="feature-icon">🛍️</div>
+                    <h3>Katalog Produk</h3>
                     <p>
                         Lihat berbagai produk UMKM pertanian
-                        dalam tampilan katalog yang mudah digunakan.
+                        tanpa harus login.
                     </p>
-                    <a href="user.html">Lihat katalog <span>→</span></a>
                 </article>
 
                 <article class="home-feature-card">
-                    <div class="home-feature-icon orange">🌾</div>
-                    <h3>Informasi Produk</h3>
+                    <div class="feature-icon">🔎</div>
+                    <h3>Pencarian Produk</h3>
                     <p>
-                        Temukan informasi nama, kategori,
-                        dan harga dari setiap produk yang tersedia.
+                        Temukan produk berdasarkan nama
+                        dengan fitur pencarian.
                     </p>
-                    <a href="user.html">Temukan produk <span>→</span></a>
                 </article>
 
                 <article class="home-feature-card">
-                    <div class="home-feature-icon blue">📊</div>
-                    <h3>Kelola Data</h3>
+                    <div class="feature-icon">📋</div>
+                    <h3>Pengelolaan Data</h3>
                     <p>
-                        Kelola data produk melalui dashboard
-                        dengan fitur tambah, ubah, dan hapus.
+                        Admin dapat menambahkan, mengubah,
+                        dan menghapus data produk.
                     </p>
-                    <a href="admin.html">Buka dashboard <span>→</span></a>
                 </article>
 
             </div>
         </section>
 
-        <!-- ROLE SECTION -->
-        <section class="home-role-section" id="tentang">
-            <div class="home-role-container">
+        <!-- KATALOG PUBLIK -->
+        <section class="public-catalog-section" id="katalog">
 
-                <div class="home-role-heading">
-                    <span class="home-section-label">MULAI DARI SINI</span>
-                    <h2>Pilih Pengalamanmu.</h2>
+            <div class="catalog-intro">
+                <div>
+                    <span class="section-eyebrow">KATALOG PRODUK</span>
+                    <h2>Temukan Produk Pilihan</h2>
                     <p>
-                        Silakan pilih halaman sesuai kebutuhanmu
-                        untuk mulai menggunakan TaniKatalog.
+                        Jelajahi produk UMKM pertanian yang tersedia
+                        di TaniKatalog.
                     </p>
                 </div>
-
-                <div class="home-role-grid">
-
-                    <a href="user.html" class="home-role-card user-role">
-                        <div class="home-role-icon">🛍️</div>
-                        <div class="home-role-text">
-                            <span>UNTUK PENGUNJUNG</span>
-                            <h3>Halaman User</h3>
-                            <p>
-                                Jelajahi katalog, cari produk,
-                                dan lihat informasi produk UMKM.
-                            </p>
-                            <strong>Masuk sebagai User <span>→</span></strong>
-                        </div>
-                    </a>
-
-                    <a href="admin.html" class="home-role-card admin-role">
-                        <div class="home-role-icon">🖥️</div>
-                        <div class="home-role-text">
-                            <span>UNTUK PENGELOLA</span>
-                            <h3>Admin Dashboard</h3>
-                            <p>
-                                Tambahkan, edit, cari, dan hapus
-                                data produk melalui dashboard.
-                            </p>
-                            <strong>Buka Dashboard <span>→</span></strong>
-                        </div>
-                    </a>
-
-                </div>
             </div>
+
+            <!-- PENCARIAN -->
+            <div class="public-search-container">
+                <input
+                    type="text"
+                    id="search-input"
+                    placeholder="Cari nama produk..."
+                    aria-label="Cari produk"
+                >
+
+                <button type="button" id="btn-search">
+                    Cari Produk
+                </button>
+
+                <button type="button" id="btn-reset">
+                    Reset
+                </button>
+            </div>
+
+            <!-- JUMLAH PRODUK -->
+            <div class="catalog-result-info">
+                <p id="catalog-status">
+                    Memuat katalog produk...
+                </p>
+            </div>
+
+            <!-- DAFTAR PRODUK -->
+            <div class="product-grid" id="product-grid">
+
+                <div class="product-loading">
+                    Memuat data produk...
+                </div>
+
+            </div>
+
+            <!-- PAGINATION -->
+            <div class="user-pagination">
+
+                <p id="pagination-info">
+                    Memuat halaman...
+                </p>
+
+                <div class="pagination-buttons">
+                    <button type="button" id="btn-prev" disabled>
+                        ← Sebelumnya
+                    </button>
+
+                    <button type="button" id="btn-next" disabled>
+                        Selanjutnya →
+                    </button>
+                </div>
+
+            </div>
+
         </section>
 
-        <!-- BOTTOM CTA -->
-        <section class="home-bottom-cta">
-            <div>
-                <span>🌱 TUMBUH BERSAMA PRODUK LOKAL</span>
-                <h2>Yuk, kenali produk unggulan UMKM pertanian!</h2>
-                <p>Mulai jelajahi berbagai produk yang tersedia di TaniKatalog.</p>
-            </div>
+        <!-- TENTANG -->
+        <section class="home-about-section" id="tentang">
+            <div class="home-about-content">
 
-            <a href="user.html">Jelajahi Sekarang <span>→</span></a>
+                <span class="section-eyebrow">TENTANG KAMI</span>
+
+                <h2>Mendukung UMKM Pertanian Indonesia</h2>
+
+                <p>
+                    TaniKatalog merupakan platform katalog digital
+                    yang digunakan untuk menampilkan dan mengelola
+                    produk UMKM di bidang pertanian.
+
+                    Melalui platform ini, pengunjung dapat melihat
+                    informasi produk, sedangkan admin dapat mengelola
+                    data produk melalui dashboard.
+                </p>
+
+                <a href="#katalog" class="home-primary-button">
+                    Jelajahi Produk →
+                </a>
+
+            </div>
         </section>
 
     </main>
 
     <!-- FOOTER -->
     <footer class="home-footer">
-        <div class="home-footer-content">
-            <a href="index.html" class="home-brand">
-                <span class="home-brand-icon">🌱</span>
-                <span>Tani<span>Katalog.</span></span>
-            </a>
+        <div class="footer-content">
+            <div>
+                <h3>🌿 TaniKatalog</h3>
+                <p>Platform Katalog Produk UMKM Pertanian.</p>
+            </div>
 
-            <p>
-                Platform katalog produk UMKM pertanian.
-            </p>
-
-            <span class="home-copyright">
-                © 2026 TaniKatalog. All rights reserved.
-            </span>
+            <p>© 2026 TaniKatalog. Semua Hak Dilindungi.</p>
         </div>
     </footer>
+
+
+    <!-- POPUP LOGIN -->
+    <div class="auth-modal" id="login-modal" aria-hidden="true">
+
+        <div class="auth-modal-content">
+
+            <button type="button" class="modal-close"
+                data-close-modal aria-label="Tutup">
+                ×
+            </button>
+
+            <div class="auth-modal-heading">
+                <span class="auth-icon">🌿</span>
+                <h2>Selamat Datang</h2>
+                <p>Login untuk mengakses akun TaniKatalog.</p>
+            </div>
+
+            <form id="login-form">
+
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input
+                        type="text"
+                        id="login-username"
+                        name="username"
+                        placeholder="Masukkan username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        name="password"
+                        placeholder="Masukkan password"
+                        required
+                    >
+                </div>
+
+                <p id="login-message" class="auth-message"></p>
+
+                <button type="submit" class="auth-submit-button">
+                    Login Sekarang →
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Belum memiliki akun?
+                <button type="button" id="switch-to-register">
+                    Daftar sekarang
+                </button>
+            </p>
+
+        </div>
+    </div>
+
+
+    <!-- POPUP REGISTER -->
+    <div class="auth-modal" id="register-modal" aria-hidden="true">
+
+        <div class="auth-modal-content">
+
+            <button type="button" class="modal-close"
+                data-close-modal aria-label="Tutup">
+                ×
+            </button>
+
+            <div class="auth-modal-heading">
+                <span class="auth-icon">🌱</span>
+                <h2>Buat Akun Baru</h2>
+                <p>Daftar sebagai pengguna TaniKatalog.</p>
+            </div>
+
+            <form id="register-form">
+
+                <div class="form-group">
+                    <label for="register-username">Username</label>
+                    <input
+                        type="text"
+                        id="register-username"
+                        name="username"
+                        minlength="4"
+                        maxlength="30"
+                        placeholder="Masukkan username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input
+                        type="email"
+                        id="register-email"
+                        name="email"
+                        placeholder="nama@email.com"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input
+                        type="password"
+                        id="register-password"
+                        name="password"
+                        minlength="8"
+                        placeholder="Minimal 8 karakter"
+                        required
+                    >
+                </div>
+
+                <p id="register-message" class="auth-message"></p>
+
+                <button type="submit" class="auth-submit-button">
+                    Daftar Sekarang →
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Sudah memiliki akun?
+                <button type="button" id="switch-to-login">
+                    Login di sini
+                </button>
+            </p>
+
+        </div>
+    </div>
+
+
+    <script type="module" src="assets/js/main.js"></script>
 
 </body>
 </html>

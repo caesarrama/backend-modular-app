@@ -25,13 +25,10 @@
                 <span class="nav-icon">▦</span>
                 Dashboard
             </a>
+
             <a href="#product-management" class="sidebar-link">
                 <span class="nav-icon">▤</span>
                 Kelola Produk
-            </a>
-            <a href="user.html" class="sidebar-link">
-                <span class="nav-icon">◉</span>
-                Lihat Katalog
             </a>
         </nav>
 
@@ -40,14 +37,20 @@
                 <span>🌱</span>
                 <p>Mendukung produk lokal dan pertanian Indonesia.</p>
             </div>
+
+            <button type="button" id="btn-logout" class="sidebar-logout">
+                Keluar dari Akun
+            </button>
+
             <a href="index.html" class="sidebar-logout">
-                ← Kembali ke Beranda
+                Kembali ke Beranda
             </a>
         </div>
     </aside>
 
     <main class="admin-main">
 
+        <!-- HEADER -->
         <header class="admin-topbar">
             <div>
                 <p class="topbar-eyebrow">WORKSPACE / ADMIN</p>
@@ -63,28 +66,33 @@
             </div>
         </header>
 
+        <!-- SAMBUTAN -->
         <section class="welcome-banner">
             <div class="welcome-content">
                 <span class="welcome-tag">ADMINISTRATOR PANEL</span>
-                <h2>Selamat Datang di Dashboard!</h2>
+                <h2>Selamat Datang!</h2>
                 <p>
-                    Kelola produk UMKM pertanian dengan mudah.
-                    Tambahkan, perbarui, cari, dan hapus data produk
-                    melalui satu halaman.
+                    Kelola data produk UMKM pertanian dengan mudah.
+                    Tambahkan, edit, cari, dan hapus produk melalui
+                    dashboard ini.
                 </p>
+
                 <a href="#product-management" class="welcome-button">
-                    Kelola Produk <span>→</span>
+                    Kelola Produk →
                 </a>
             </div>
+
             <div class="welcome-decoration">🌾</div>
         </section>
 
+        <!-- RINGKASAN -->
         <section class="overview-section">
             <div class="section-heading">
                 <div>
-                    <span class="section-eyebrow">RINGKASAN SISTEM</span>
-                    <h2>Ikhtisar Pengelolaan</h2>
+                    <span class="section-eyebrow">RINGKASAN</span>
+                    <h2>Menu Pengelolaan</h2>
                 </div>
+
                 <span class="live-indicator">
                     <span></span> Sistem Aktif
                 </span>
@@ -94,9 +102,9 @@
                 <article class="overview-card">
                     <div class="overview-icon icon-green">▤</div>
                     <div>
-                        <span>Data Produk</span>
-                        <h3>Manajemen Produk</h3>
-                        <p>Tambah dan perbarui produk</p>
+                        <span>Produk</span>
+                        <h3>Data Produk</h3>
+                        <p>Kelola seluruh produk</p>
                     </div>
                 </article>
 
@@ -104,8 +112,8 @@
                     <div class="overview-icon icon-orange">◇</div>
                     <div>
                         <span>Kategori</span>
-                        <h3>Kelompok Produk</h3>
-                        <p>Atur kategori produk UMKM</p>
+                        <h3>Kategori Produk</h3>
+                        <p>Kelompok produk UMKM</p>
                     </div>
                 </article>
 
@@ -113,24 +121,27 @@
                     <div class="overview-icon icon-blue">⌕</div>
                     <div>
                         <span>Pencarian</span>
-                        <h3>Temukan Produk</h3>
-                        <p>Cari data dengan cepat</p>
+                        <h3>Cari Produk</h3>
+                        <p>Temukan produk dengan cepat</p>
                     </div>
                 </article>
             </div>
         </section>
 
+        <!-- FORM PRODUK -->
         <section class="form-section admin-panel">
             <div class="panel-heading">
                 <div class="panel-title-icon">＋</div>
+
                 <div>
-                    <span class="section-eyebrow">FORMULIR PRODUK</span>
+                    <span class="section-eyebrow">FORMULIR</span>
                     <h2 id="form-title">Tambah Produk</h2>
-                    <p>Masukkan informasi produk yang akan dikelola.</p>
+                    <p>Lengkapi informasi produk di bawah ini.</p>
                 </div>
             </div>
 
             <form id="product-form">
+
                 <div class="form-group">
                     <label for="product_name">Nama Produk</label>
                     <input
@@ -140,15 +151,26 @@
                         required
                     >
                 </div>
-
+                
                 <div class="form-group">
                     <label for="category_name">Kategori Produk</label>
-                    <input
-                        type="text"
-                        id="category_name"
-                        placeholder="Contoh: Pertanian"
-                        required
-                    >
+                    <select id="category_name" required>
+                        <option value="" selected disabled></option>
+                        <option value="Benih dan Bibit">Benih dan Bibit</option>
+                        <option value="Pupuk">Pupuk</option>
+                        <option value="Pestisida">Pestisida</option>
+                        <option value="Alat Pertanian">Alat Pertanian</option>
+                        <option value="Hasil Pertanian">Hasil Pertanian</option>
+                        <option value="Tanaman Pangan">Tanaman Pangan</option>
+                        <option value="Hortikultura">Hortikultura</option>
+                        <option value="Perkebunan">Perkebunan</option>
+                        <option value="Peternakan">Peternakan</option>
+                        <option value="Perikanan">Perikanan</option>
+                        <option value="Irigasi">Irigasi</option>
+                        <option value="Makanan">Makanan</option>
+                        <option value="Minuman">Minuman</option>
+                        <option value="Pertanian">Pertanian</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -164,7 +186,7 @@
 
                 <div class="form-actions">
                     <button type="submit" id="btn-submit">
-                        Simpan Produk <span>→</span>
+                        Simpan Produk →
                     </button>
 
                     <button type="button" id="btn-cancel" hidden>
@@ -176,8 +198,13 @@
             <p id="feedback-msg"></p>
         </section>
 
-        <section class="catalog-section admin-panel" id="product-management">
+        <!-- DATABASE PRODUK -->
+        <section
+            class="catalog-section admin-panel"
+            id="product-management"
+        >
             <div class="catalog-header admin-catalog-heading">
+
                 <div>
                     <span class="section-eyebrow">DATABASE PRODUK</span>
                     <h2>Daftar Produk</h2>
@@ -190,8 +217,14 @@
                         id="search-input"
                         placeholder="Cari nama produk..."
                     >
-                    <button type="button" id="btn-search">Cari</button>
-                    <button type="button" id="btn-reset">Reset</button>
+
+                    <button type="button" id="btn-search">
+                        Cari
+                    </button>
+
+                    <button type="button" id="btn-reset">
+                        Reset
+                    </button>
                 </div>
             </div>
 
@@ -219,12 +252,18 @@
                 <p id="pagination-info">Memuat halaman...</p>
 
                 <div class="pagination-buttons">
-                    <button type="button" id="btn-prev">← Sebelumnya</button>
-                    <button type="button" id="btn-next">Selanjutnya →</button>
+                    <button type="button" id="btn-prev">
+                        ← Sebelumnya
+                    </button>
+
+                    <button type="button" id="btn-next">
+                        Selanjutnya →
+                    </button>
                 </div>
             </div>
         </section>
 
+        <!-- FOOTER -->
         <footer class="admin-footer">
             <span>© 2026 TaniKatalog</span>
             <span>Platform Pengelolaan Produk UMKM Pertanian</span>
@@ -233,5 +272,6 @@
     </main>
 
     <script type="module" src="assets/js/admin.js"></script>
+
 </body>
 </html>
