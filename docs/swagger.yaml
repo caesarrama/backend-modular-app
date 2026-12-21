@@ -1,0 +1,32 @@
+
+openapi: 3.0.2
+
+info:
+  title: Backend Modular App API
+  description: Dokumentasi API Backend Modular App STIKOM PGRI Banyuwangi
+  version: 1.0.0
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local Development Server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+tags:
+  - name: Authentication
+    description: Registrasi dan login pengguna
+  - name: Products
+    description: CRUD produk MySQL
+  - name: Advanced Products
+    description: Pagination dan pencarian produk
+  - name: Demo Products
+    description: Endpoint demonstrasi produk
+  - name: Validation
+    description: Validasi input pengguna
+  - name: Admin
+    description: Endpoint khusus administrator

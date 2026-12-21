@@ -1,0 +1,46 @@
+tags:
+  - Authentication
+
+summary: Registrasi pengguna baru
+
+description: Membuat akun pengguna baru.
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - username
+          - email
+          - password
+        properties:
+          username:
+            type: string
+            minLength: 4
+            maxLength: 30
+            example: caesar123
+          email:
+            type: string
+            format: email
+            example: caesar@example.com
+          password:
+            type: string
+            minLength: 8
+            example: password123
+          age:
+            type: integer
+            minimum: 17
+            maximum: 100
+            example: 20
+
+responses:
+  201:
+    description: Registrasi berhasil
+  400:
+    description: Content-Type tidak sesuai
+  409:
+    description: Username atau email sudah digunakan
+  422:
+    description: Validasi input gagal

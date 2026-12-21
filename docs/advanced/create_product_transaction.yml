@@ -1,0 +1,42 @@
+tags:
+  - Advanced Products
+
+summary: Menambahkan produk melalui transaksi
+
+description: Menambahkan produk baru melalui transaksi database. Hanya admin yang dapat menggunakan endpoint ini dengan autentikasi JWT.
+
+security:
+  - BearerAuth: []
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - name
+          - price
+          - category_name
+        properties:
+          name:
+            type: string
+            example: Kopi Arabika
+          price:
+            type: number
+            example: 35000
+          category_name:
+            type: string
+            example: Minuman
+
+responses:
+  201:
+    description: Produk berhasil ditambahkan melalui transaksi
+  400:
+    description: Validasi input gagal
+  401:
+    description: Token JWT tidak tersedia atau tidak valid
+  403:
+    description: Akses hanya untuk admin
+  500:
+    description: Transaksi gagal

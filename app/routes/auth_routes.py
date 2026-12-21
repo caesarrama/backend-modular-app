@@ -1,5 +1,13 @@
+import os
+from flasgger import swag_from
+
 from app.extensions.security import limiter
 from functools import wraps
+from app.extensions.security import limiter
+from functools import wraps
+from flasgger import swag_from
+
+from flask import Blueprint, request, jsonify
 
 from flask import Blueprint, request, jsonify
 from marshmallow import ValidationError
@@ -54,6 +62,18 @@ def role_required(*allowed_roles):
 
 # REGISTER
 @auth_bp.route("/register", methods=["POST"])
+@swag_from(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "docs",
+            "auth",
+            "register.yml"
+        )
+    )
+)
 @limiter.limit("5 per minute")
 def register():
 
@@ -91,6 +111,18 @@ def register():
 
 # LOGIN
 @auth_bp.route("/login", methods=["POST"])
+@swag_from(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "docs",
+            "auth",
+            "login.yml"
+        )
+    )
+)
 @limiter.limit("5 per minute")
 def login():
 
@@ -176,6 +208,18 @@ def login():
 
 # ADMIN ONLY - Hanya role admin
 @auth_bp.route("/admin-only", methods=["GET"])
+@swag_from(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "docs",
+            "auth",
+            "admin_only.yml"
+        )
+    )
+)
 @jwt_required()
 @role_required("admin")
 def admin_only():

@@ -1,0 +1,53 @@
+tags:
+  - Products
+
+summary: Memperbarui produk
+
+description: Memperbarui data produk berdasarkan ID. Hanya admin yang dapat melakukan perubahan.
+
+security:
+  - BearerAuth: []
+
+parameters:
+  - name: product_id
+    in: path
+    required: true
+    description: ID produk yang akan diperbarui
+    schema:
+      type: integer
+      example: 4
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - name
+          - price
+          - category_name
+        properties:
+          name:
+            type: string
+            example: Kopi Robusta Premium
+          price:
+            type: number
+            example: 30000
+          category_name:
+            type: string
+            example: Minuman
+
+responses:
+  200:
+    description: Produk berhasil diperbarui
+  400:
+    description: Validasi input gagal
+  401:
+    description: Token JWT tidak valid
+  403:
+    description: Akses hanya untuk admin
+  404:
+    description: Produk tidak ditemukan
+  500:
+    description: Gagal memperbarui produk

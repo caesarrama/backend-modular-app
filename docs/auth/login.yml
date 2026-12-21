@@ -1,0 +1,33 @@
+tags:
+  - Authentication
+
+summary: Login pengguna
+
+description: Memverifikasi username dan password kemudian menghasilkan access token JWT.
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - username
+          - password
+        properties:
+          username:
+            type: string
+            example: caesar123
+          password:
+            type: string
+            example: password123
+
+responses:
+  200:
+    description: Login berhasil dan access token JWT diberikan
+  400:
+    description: Content-Type tidak sesuai
+  401:
+    description: Username atau password salah
+  422:
+    description: Validasi input gagal

@@ -1,0 +1,17 @@
+tags:
+  - Authentication
+
+summary: Akses khusus admin
+
+description: Endpoint untuk menguji akses pengguna dengan role admin menggunakan JWT.
+
+security:
+  - BearerAuth: []
+
+responses:
+  200:
+    description: Akses admin berhasil
+  401:
+    description: Token JWT tidak tersedia atau tidak valid
+  403:
+    description: Pengguna tidak memiliki hak akses admin

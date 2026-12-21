@@ -1,0 +1,39 @@
+tags:
+  - Validation
+
+summary: Validasi data registrasi pengguna
+
+description: Memeriksa format dan kelengkapan data registrasi menggunakan Marshmallow. Endpoint ini tidak memerlukan autentikasi.
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - username
+          - email
+          - password
+        properties:
+          username:
+            type: string
+            example: caesar123
+          email:
+            type: string
+            format: email
+            example: caesar@example.com
+          password:
+            type: string
+            example: password123
+          age:
+            type: integer
+            example: 20
+
+responses:
+  201:
+    description: Data registrasi valid
+  400:
+    description: Content-Type tidak sesuai atau JSON rusak
+  422:
+    description: Validasi data input gagal

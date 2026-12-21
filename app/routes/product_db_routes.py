@@ -1,5 +1,6 @@
 import logging
-
+import os
+from flasgger import swag_from
 from flask import Blueprint, request
 from marshmallow import ValidationError
 from flask_jwt_extended import jwt_required
@@ -31,6 +32,18 @@ def product_to_dict(product):
     }
 
 @product_db_bp.route("", methods=["GET"])
+@swag_from(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "docs",
+            "products",
+            "get_products.yml"
+        )
+    )
+)
 @jwt_required()
 def get_products():
     products = ProductItem.query.order_by(ProductItem.id.asc()).all()
@@ -39,6 +52,18 @@ def get_products():
 
 
 @product_db_bp.route("", methods=["POST"])
+@swag_from(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "docs",
+            "products",
+            "create_product.yml"
+        )
+    )
+)
 @jwt_required()
 @role_required("admin")
 def create_product():
@@ -93,6 +118,18 @@ def create_product():
 
 
 @product_db_bp.route("/<int:product_id>", methods=["PUT"])
+@swag_from(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "docs",
+            "products",
+            "update_product.yml"
+        )
+    )
+)
 @jwt_required()
 @role_required("admin")
 def update_product(product_id):
@@ -144,6 +181,18 @@ def update_product(product_id):
 
 
 @product_db_bp.route("/<int:product_id>", methods=["DELETE"])
+@swag_from(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "docs",
+            "products",
+            "delete_product.yml"
+        )
+    )
+)
 @jwt_required()
 @role_required("admin")
 def delete_product(product_id):

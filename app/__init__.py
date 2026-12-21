@@ -2,8 +2,9 @@
 import os
 import logging
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
+from flasgger import Swagger
 
 from app.config import Config
 from app.extensions.mongo import init_mongo
@@ -97,7 +98,7 @@ def create_app():
     # Inisialisasi Rate Limiter
     limiter.init_app(app)
 
-    # Konfigurasi CORS dengan whitelist
+    # Konfigurasi CORS
     CORS(
         app,
         resources={
@@ -122,6 +123,17 @@ def create_app():
     # Security Headers
     @app.after_request
     def add_security_headers(response):
+        # Memperbaiki format spesifikasi OpenAPI
+        if request.path == "/apispec_1.json":
+            spec = response.get_json(silent=True)
+
+            if isinstance(spec, dict):
+                # Menghapus penanda Swagger 2.0
+                spec.pop("swagger", None)
+
+                response.set_data(jsonify(spec).get_data())
+                response.mimetype = "application/json"
+
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Cache-Control"] = "no-store"
@@ -147,7 +159,55 @@ def create_app():
     app.register_blueprint(auth_bp)
     app.register_blueprint(val_bp)
 
-    # Registrasi global error handler
+    # Konfigurasi Swagger / OpenAPI
+    swagger_config = {
+        "headers": [],
+        "specs": [
+            {
+                "endpoint": "apispec_1",
+                "route": "/apispec_1.json",
+                "rule_filter": lambda rule: True,
+                "model_filter": lambda tag: True,
+            }
+        ],
+        "static_url_path": "/flasgger_static",
+        "swagger_ui": True,
+        "specs_route": "/apidocs/",
+    }
+
+    swagger_template = {
+        "openapi": "3.0.2",
+        "info": {
+            "title": "Backend Modular App API",
+            "description": (
+                "Dokumentasi REST API Backend Modular App "
+                "STIKOM PGRI Banyuwangi"
+            ),
+            "version": "1.0.0",
+        },
+        "components": {
+            "securitySchemes": {
+                "BearerAuth": {
+                    "type": "http",
+                    "scheme": "bearer",
+                    "bearerFormat": "JWT",
+                }
+            }
+        },
+    }
+
+    app.config["SWAGGER"] = {
+    "openapi": "3.0.2",
+    "uiversion": 3
+}
+
+    Swagger(
+        app,
+        config=swagger_config,
+        template=swagger_template,
+    )
+
+    # Global error handler
     register_error_handlers(app)
 
     with app.app_context():

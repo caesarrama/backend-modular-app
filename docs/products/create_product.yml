@@ -1,0 +1,42 @@
+tags:
+  - Products
+
+summary: Menambahkan produk baru
+
+description: Menambahkan produk ke database MySQL. Hanya dapat dilakukan oleh admin dengan token JWT.
+
+security:
+  - BearerAuth: []
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - name
+          - price
+          - category_name
+        properties:
+          name:
+            type: string
+            example: Kopi Robusta
+          price:
+            type: number
+            example: 25000
+          category_name:
+            type: string
+            example: Minuman
+
+responses:
+  201:
+    description: Produk berhasil ditambahkan
+  400:
+    description: Validasi input gagal
+  401:
+    description: Token JWT tidak valid
+  403:
+    description: Akses hanya untuk admin
+  500:
+    description: Gagal menambahkan produk

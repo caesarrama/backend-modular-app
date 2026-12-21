@@ -1,0 +1,15 @@
+tags:
+  - Products
+
+summary: Menampilkan semua produk
+
+description: Mengambil daftar produk yang tersimpan di database MySQL. Membutuhkan token JWT.
+
+security:
+  - BearerAuth: []
+
+responses:
+  200:
+    description: Data produk berhasil diambil
+  401:
+    description: Token JWT tidak tersedia atau tidak valid

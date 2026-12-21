@@ -1,6 +1,7 @@
 
 import logging
-
+import os
+from flasgger import swag_from
 from flask import Blueprint, request, jsonify
 from marshmallow import ValidationError
 from flask_jwt_extended import jwt_required
@@ -24,6 +25,18 @@ logger = logging.getLogger("backend_error_logger")
 
 # Mengambil data produk secara publik tanpa login
 @advanced_bp.route("/products", methods=["GET"])
+@swag_from(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "docs",
+            "advanced",
+            "get_advanced_products.yml"
+        )
+    )
+)
 def get_advanced_products():
     page = request.args.get("page", 1, type=int)
     per_page = request.args.get("per_page", 5, type=int)
@@ -69,6 +82,18 @@ def get_advanced_products():
 
 # Menambahkan produk melalui transaksi (khusus admin)
 @advanced_bp.route("/products/transaction-demo", methods=["POST"])
+@swag_from(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "docs",
+            "advanced",
+            "create_product_transaction.yml"
+        )
+    )
+)
 @jwt_required()
 @role_required("admin")
 def create_product_transaction():

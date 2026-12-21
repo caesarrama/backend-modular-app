@@ -1,0 +1,10 @@
+tags:
+  - Validation
+
+summary: Demonstrasi error server 500
+
+description: Endpoint untuk menguji penanganan kesalahan internal server. Endpoint ini sengaja menghasilkan error ketika dijalankan.
+
+responses:
+  500:
+    description: Terjadi kesalahan internal pada server

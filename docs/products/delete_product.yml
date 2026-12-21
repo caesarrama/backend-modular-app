@@ -1,0 +1,30 @@
+tags:
+  - Products
+
+summary: Menghapus produk
+
+description: Menghapus data produk berdasarkan ID. Hanya admin yang dapat menghapus produk menggunakan token JWT.
+
+security:
+  - BearerAuth: []
+
+parameters:
+  - name: product_id
+    in: path
+    required: true
+    description: ID produk yang akan dihapus
+    schema:
+      type: integer
+      example: 4
+
+responses:
+  200:
+    description: Produk berhasil dihapus
+  401:
+    description: Token JWT tidak valid
+  403:
+    description: Akses hanya untuk admin
+  404:
+    description: Produk tidak ditemukan
+  500:
+    description: Gagal menghapus produk

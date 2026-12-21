@@ -1,4 +1,5 @@
-
+import os
+from flasgger import swag_from
 from flask import Blueprint, request, jsonify
 from marshmallow import ValidationError
 from app.schemas.user_schema import UserRegisterSchema
@@ -13,6 +14,18 @@ register_schema = UserRegisterSchema()
 
 
 @val_bp.route('/register', methods=['POST'])
+@swag_from(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "docs",
+            "validation",
+            "register_validation.yml"
+        )
+    )
+)
 def register_with_validation():
     if not request.is_json:
         return jsonify({
@@ -47,6 +60,18 @@ def register_with_validation():
 
 
 @val_bp.route('/trigger-500-demo', methods=['GET'])
+@swag_from(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "docs",
+            "validation",
+            "trigger_500.yml"
+        )
+    )
+)
 def trigger_server_error_demo():
     hasil = 100 / 0
     return jsonify({"hasil": hasil}), 200
